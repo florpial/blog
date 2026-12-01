@@ -1,14 +1,55 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES, SITE_TITLE, SHOW_DATE } from '../config';
+
+const tumYazilar = await getCollection('yazilar');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const formatTarih = (date: Date) =>
+  `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}`;
+
+const gruplanmis = CATEGORIES.map((kat) => {
+  const yazilar = tumYazilar
+    .filter((yazi) => yazi.id.startsWith(`${kat.id}/`))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+  return { ...kat, yazilar };
+});
 ---
-<!DOCTYPE html>
-<html lang="tr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>başlık</title>
-  </head>
-  <body>
-    <h1>başlık</h1>
-    <p>Kurulum başarılı. Otomatik yayınlama çalışıyor.</p>
-  </body>
-</html>
+<BaseLayout title={SITE_TITLE}>
+  <header class="site-header">
+    <h1 class="site-title">
+      <a href={`${base}/`}>{SITE_TITLE}</a>
+    </h1>
+    <nav class="cat-nav" aria-label="Kategoriler">
+      {CATEGORIES.map((kat) => (
+        <a href={`#${kat.id}`}>{kat.label}</a>
+      ))}
+    </nav>
+  </header>
+
+  <main class="archive-grid">
+    {gruplanmis.map((kat) => (
+      <section class="category-col" id={kat.id}>
+        <h2>{kat.label}</h2>
+        {kat.yazilar.length > 0 ? (
+          <ul class="post-list">
+            {kat.yazilar.map((yazi) => (
+              <li class="post-item">
+                <a class="post-link" href={`${base}/yazi/${yazi.id}`}>
+                  <span>{yazi.data.title}</span>
+                  {SHOW_DATE && (
+                    <time class="post-date">{formatTarih(yazi.data.date)}</time>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty-note">Henüz yazı yok.</p>
+        )}
+      </section>
+    ))}
+  </main>
+</BaseLayout>
