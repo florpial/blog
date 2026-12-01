@@ -87,7 +87,7 @@ const { title = SITE_TITLE } = Astro.props;
         padding: 1.5rem 1.25rem 4rem;
       }
 
-      /* Üst kontrol çubuğu (Tema + DEHB) */
+      /* Üst kontrol çubuğu (Tema + Bionic) */
       .reading-controls {
         display: flex;
         justify-content: flex-end;
@@ -288,7 +288,7 @@ const { title = SITE_TITLE } = Astro.props;
         margin: 0 0 1.2rem 0;
       }
 
-      /* DEHB (Bionic Reading) filtresi stilleri */
+      /* Bionic Reading (OVP + Geniş Saccade + Çift Odak) stilleri */
       .bionic-lead {
         font-weight: inherit;
         color: inherit;
@@ -305,7 +305,7 @@ const { title = SITE_TITLE } = Astro.props;
         color: var(--text-strong);
       }
 
-      /* Matematik formülleri DEHB modunda etkilenmesin */
+      /* Matematik formülleri Bionic modunda etkilenmesin */
       html.bionic-on .article-body .katex {
         color: var(--text);
       }
@@ -320,7 +320,7 @@ const { title = SITE_TITLE } = Astro.props;
           <button type="button" class="ctrl-btn" data-set-theme="dark" aria-pressed="false">Siyah</button>
         </div>
         <div class="ctrl-group" id="bionic-group" style="display: none;">
-          <button type="button" class="ctrl-btn" id="bionic-toggle" aria-pressed="false">DEHB Okuma</button>
+          <button type="button" class="ctrl-btn" id="bionic-toggle" aria-pressed="false">Bionic Okuma</button>
         </div>
       </div>
 
@@ -348,7 +348,7 @@ const { title = SITE_TITLE } = Astro.props;
           });
         });
 
-        // 2. DEHB (Bionic Reading) filtresi
+        // 2. Bionic Reading (OVP Kaydırmalı + Geniş Saccade + Çift Odak)
         const articleBody = document.querySelector('.article-body');
         const bionicGroup = document.getElementById('bionic-group');
         const bionicBtn = document.getElementById('bionic-toggle');
@@ -358,18 +358,54 @@ const { title = SITE_TITLE } = Astro.props;
         bionicGroup.style.display = 'inline-flex';
         let processed = false;
 
-       const STOP_WORDS = new Set([
+        const STOP_WORDS = new Set([
           've', 'de', 'da', 'ki', 'bu', 'şu', 'o', 'bir', 'ile', 'için',
           'ama', 'fakat', 'veya', 'ya', 'hem', 'daha', 'çok', 'en', 'gibi',
           'kadar', 'olarak', 'değil', 'ise', 'mi', 'mı', 'mu', 'mü', 'ne',
-          'her', 'hiç', 'tüm', 'bazı', 'olan', 'olarak', 'diye', 'bile'
+          'her', 'hiç', 'tüm', 'bazı', 'olan', 'diye', 'bile'
         ]);
 
-        const getFixationLength = (len) => {
-          if (len <= 4) return 2;
-          if (len <= 7) return 3;
-          if (len <= 10) return 4;
-          return 5;
+        const appendBionicWord = (frag, chars) => {
+          const len = chars.length;
+          const addPlain = (start, end) => {
+            if (end > start) {
+              frag.appendChild(document.createTextNode(chars.slice(start, end).join('')));
+            }
+          };
+          const addBold = (start, end) => {
+            if (end > start) {
+              const el = document.createElement('b');
+              el.className = 'bionic-lead';
+              el.textContent = chars.slice(start, end).join('');
+              frag.appendChild(el);
+            }
+          };
+
+          if (len <= 6) {
+            const split = len <= 4 ? 2 : 3;
+            addBold(0, split);
+            addPlain(split, len);
+          } else if (len <= 10) {
+            const boldLen = len <= 8 ? 3 : 4;
+            addPlain(0, 1);
+            addBold(1, 1 + boldLen);
+            addPlain(1 + boldLen, len);
+          } else {
+            // 11+ harfli kelimelerde OVP + gövde ortası çift odak
+            const firstEnd = 4;
+            const secondStart = Math.max(firstEnd + 2, Math.ceil(len * 0.5));
+            const secondEnd = Math.min(secondStart + 3, len - 2);
+
+            addPlain(0, 1);
+            addBold(1, firstEnd);
+            if (secondEnd > secondStart) {
+              addPlain(firstEnd, secondStart);
+              addBold(secondStart, secondEnd);
+              addPlain(secondEnd, len);
+            } else {
+              addPlain(firstEnd, len);
+            }
+          }
         };
 
         const processBionic = () => {
@@ -380,7 +416,7 @@ const { title = SITE_TITLE } = Astro.props;
           const wordRegex = /([\p{L}\p{M}]+)/gu;
 
           targets.forEach((el) => {
-            let lastWasBold = false;
+            let wordsSinceBold = 2;
 
             const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
               acceptNode(node) {
@@ -410,7 +446,7 @@ const { title = SITE_TITLE } = Astro.props;
                 const gap = text.slice(lastIndex, match.index);
                 if (gap) {
                   frag.appendChild(document.createTextNode(gap));
-                  if (/[.!?:\n]/.test(gap)) lastWasBold = false;
+                  if (/[.!?:\n]/.test(gap)) wordsSinceBold = 2;
                 }
 
                 const word = match[0];
@@ -418,21 +454,14 @@ const { title = SITE_TITLE } = Astro.props;
                 const lower = word.toLocaleLowerCase('tr-TR');
 
                 const isSkipWord = chars.length <= 2 || STOP_WORDS.has(lower);
-                const shouldBold = !isSkipWord && (!lastWasBold || chars.length >= 10);
+                const shouldBold = !isSkipWord && (wordsSinceBold >= 2 || (chars.length >= 11 && wordsSinceBold >= 1));
 
                 if (shouldBold) {
-                  const splitAt = getFixationLength(chars.length);
-                  const lead = document.createElement('b');
-                  lead.className = 'bionic-lead';
-                  lead.textContent = chars.slice(0, splitAt).join('');
-                  frag.appendChild(lead);
-
-                  const rest = chars.slice(splitAt).join('');
-                  if (rest) frag.appendChild(document.createTextNode(rest));
-                  lastWasBold = true;
+                  appendBionicWord(frag, chars);
+                  wordsSinceBold = 0;
                 } else {
                   frag.appendChild(document.createTextNode(word));
-                  lastWasBold = false;
+                  wordsSinceBold++;
                 }
 
                 lastIndex = match.index + word.length;
