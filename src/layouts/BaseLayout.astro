@@ -358,6 +358,20 @@ const { title = SITE_TITLE } = Astro.props;
         bionicGroup.style.display = 'inline-flex';
         let processed = false;
 
+       const STOP_WORDS = new Set([
+          've', 'de', 'da', 'ki', 'bu', 'şu', 'o', 'bir', 'ile', 'için',
+          'ama', 'fakat', 'veya', 'ya', 'hem', 'daha', 'çok', 'en', 'gibi',
+          'kadar', 'olarak', 'değil', 'ise', 'mi', 'mı', 'mu', 'mü', 'ne',
+          'her', 'hiç', 'tüm', 'bazı', 'olan', 'olarak', 'diye', 'bile'
+        ]);
+
+        const getFixationLength = (len) => {
+          if (len <= 4) return 2;
+          if (len <= 7) return 3;
+          if (len <= 10) return 4;
+          return 5;
+        };
+
         const processBionic = () => {
           if (processed) return;
           processed = true;
@@ -366,6 +380,8 @@ const { title = SITE_TITLE } = Astro.props;
           const wordRegex = /([\p{L}\p{M}]+)/gu;
 
           targets.forEach((el) => {
+            let lastWasBold = false;
+
             const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
               acceptNode(node) {
                 if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
@@ -391,22 +407,32 @@ const { title = SITE_TITLE } = Astro.props;
               let match;
 
               while ((match = wordRegex.exec(text)) !== null) {
-                if (match.index > lastIndex) {
-                  frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+                const gap = text.slice(lastIndex, match.index);
+                if (gap) {
+                  frag.appendChild(document.createTextNode(gap));
+                  if (/[.!?:\n]/.test(gap)) lastWasBold = false;
                 }
 
                 const word = match[0];
                 const chars = Array.from(word);
-                const splitAt = chars.length <= 1 ? 1 : Math.ceil(chars.length * 0.45);
+                const lower = word.toLocaleLowerCase('tr-TR');
 
-                const lead = document.createElement('b');
-                lead.className = 'bionic-lead';
-                lead.textContent = chars.slice(0, splitAt).join('');
-                frag.appendChild(lead);
+                const isSkipWord = chars.length <= 2 || STOP_WORDS.has(lower);
+                const shouldBold = !isSkipWord && (!lastWasBold || chars.length >= 10);
 
-                const rest = chars.slice(splitAt).join('');
-                if (rest) {
-                  frag.appendChild(document.createTextNode(rest));
+                if (shouldBold) {
+                  const splitAt = getFixationLength(chars.length);
+                  const lead = document.createElement('b');
+                  lead.className = 'bionic-lead';
+                  lead.textContent = chars.slice(0, splitAt).join('');
+                  frag.appendChild(lead);
+
+                  const rest = chars.slice(splitAt).join('');
+                  if (rest) frag.appendChild(document.createTextNode(rest));
+                  lastWasBold = true;
+                } else {
+                  frag.appendChild(document.createTextNode(word));
+                  lastWasBold = false;
                 }
 
                 lastIndex = match.index + word.length;
