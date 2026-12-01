@@ -22,17 +22,14 @@ const gruplanmis = CATEGORIES.map((kat) => {
     <h1 class="site-title">
       <a href={`${base}/`}>{SITE_TITLE}</a>
     </h1>
-    <nav class="cat-nav" aria-label="Kategoriler">
-      {CATEGORIES.map((kat) => (
-        <a href={`#${kat.id}`}>{kat.label}</a>
-      ))}
-    </nav>
   </header>
 
   <main class="archive-grid">
     {gruplanmis.map((kat) => (
       <section class="category-col" id={kat.id}>
-        <h2>{kat.label}</h2>
+        <h2>
+          <a href={`${base}/kategori/${kat.id}`}>{kat.label}</a>
+        </h2>
         {kat.yazilar.length > 0 ? (
           <ul class="post-list">
             {kat.yazilar.map((yazi) => (
