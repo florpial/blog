@@ -8,7 +8,7 @@ interface Props {
 const { title = SITE_TITLE } = Astro.props;
 ---
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,14 +18,48 @@ const { title = SITE_TITLE } = Astro.props;
       href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
       crossorigin="anonymous"
     />
+    <script is:inline>
+      (function () {
+        const savedTheme = localStorage.getItem('blog-theme');
+        if (savedTheme === 'light' || savedTheme === 'sepia' || savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+        if (localStorage.getItem('blog-bionic') === 'on') {
+          document.documentElement.classList.add('bionic-on');
+        }
+      })();
+    </script>
     <style is:global>
-      :root {
+      :root,
+      [data-theme="light"] {
         --bg: #ffffff;
         --text: #161616;
+        --text-strong: #000000;
+        --text-bionic-rest: #4f4f4f;
         --muted: #6b6b6b;
         --border: #e2e2e2;
         --hover: #f5f5f5;
         --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      }
+
+      [data-theme="sepia"] {
+        --bg: #f4ecd8;
+        --text: #382d22;
+        --text-strong: #1b130b;
+        --text-bionic-rest: #685848;
+        --muted: #7a6a58;
+        --border: #ddd1b6;
+        --hover: #eae0c7;
+      }
+
+      [data-theme="dark"] {
+        --bg: #0a0a0a;
+        --text: #d6d6d6;
+        --text-strong: #ffffff;
+        --text-bionic-rest: #8c8c8c;
+        --muted: #8a8a8a;
+        --border: #262626;
+        --hover: #171717;
       }
 
       * { box-sizing: border-box; }
@@ -37,8 +71,9 @@ const { title = SITE_TITLE } = Astro.props;
         background: var(--bg);
         color: var(--text);
         font-family: var(--font-main);
-        line-height: 1.65;
+        line-height: 1.7;
         -webkit-font-smoothing: antialiased;
+        transition: background-color 0.2s ease, color 0.2s ease;
       }
 
       a {
@@ -49,7 +84,52 @@ const { title = SITE_TITLE } = Astro.props;
       .container {
         max-width: 1180px;
         margin: 0 auto;
-        padding: 2.5rem 1.25rem 4rem;
+        padding: 1.5rem 1.25rem 4rem;
+      }
+
+      /* Üst kontrol çubuğu (Tema + DEHB) */
+      .reading-controls {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .ctrl-group {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .ctrl-btn {
+        appearance: none;
+        background: transparent;
+        color: var(--muted);
+        border: 0;
+        padding: 0.3rem 0.65rem;
+        font-family: inherit;
+        font-size: 0.78rem;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .ctrl-btn + .ctrl-btn {
+        border-left: 1px solid var(--border);
+      }
+
+      .ctrl-btn:hover {
+        background: var(--hover);
+        color: var(--text);
+      }
+
+      .ctrl-btn[aria-pressed="true"] {
+        background: var(--text);
+        color: var(--bg);
+        font-weight: 600;
       }
 
       /* Ortalanmış üst başlık */
@@ -85,6 +165,9 @@ const { title = SITE_TITLE } = Astro.props;
         .archive-grid {
           grid-template-columns: 1fr;
           gap: 2rem;
+        }
+        .reading-controls {
+          justify-content: center;
         }
       }
 
@@ -196,14 +279,162 @@ const { title = SITE_TITLE } = Astro.props;
         margin: 1.5rem auto;
       }
 
+      /* Yalnızca sonunda #ters bulunan görselleri siyah temada tersine çevir */
+      [data-theme="dark"] .article-body img[src$="#ters"] {
+        filter: invert(1) hue-rotate(180deg);
+      }
+
       .article-body p {
         margin: 0 0 1.2rem 0;
+      }
+
+      /* DEHB (Bionic Reading) filtresi stilleri */
+      .bionic-lead {
+        font-weight: inherit;
+        color: inherit;
+      }
+
+      html.bionic-on .article-body p,
+      html.bionic-on .article-body li,
+      html.bionic-on .article-body blockquote {
+        color: var(--text-bionic-rest);
+      }
+
+      html.bionic-on .article-body .bionic-lead {
+        font-weight: 700;
+        color: var(--text-strong);
+      }
+
+      /* Matematik formülleri DEHB modunda soluklaşmasın */
+      html.bionic-on .article-body .katex {
+        color: var(--text);
       }
     </style>
   </head>
   <body>
     <div class="container">
+      <div class="reading-controls" role="toolbar" aria-label="Okuma ayarları">
+        <div class="ctrl-group" role="group" aria-label="Tema seçimi">
+          <button type="button" class="ctrl-btn" data-set-theme="light" aria-pressed="false">Beyaz</button>
+          <button type="button" class="ctrl-btn" data-set-theme="sepia" aria-pressed="false">Sepya</button>
+          <button type="button" class="ctrl-btn" data-set-theme="dark" aria-pressed="false">Siyah</button>
+        </div>
+        <div class="ctrl-group" id="bionic-group" style="display: none;">
+          <button type="button" class="ctrl-btn" id="bionic-toggle" aria-pressed="false">DEHB Okuma</button>
+        </div>
+      </div>
+
       <slot />
     </div>
+
+    <script is:inline>
+      (function () {
+        // 1. Tema kontrolleri
+        const themeBtns = document.querySelectorAll('[data-set-theme]');
+        const applyTheme = (theme) => {
+          document.documentElement.setAttribute('data-theme', theme);
+          localStorage.setItem('blog-theme', theme);
+          themeBtns.forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-theme') === theme));
+          });
+        };
+
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        applyTheme(currentTheme);
+
+        themeBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            applyTheme(btn.getAttribute('data-set-theme'));
+          });
+        });
+
+        // 2. DEHB (Bionic Reading) filtresi
+        const articleBody = document.querySelector('.article-body');
+        const bionicGroup = document.getElementById('bionic-group');
+        const bionicBtn = document.getElementById('bionic-toggle');
+
+        if (!articleBody || !bionicGroup || !bionicBtn) return;
+
+        bionicGroup.style.display = 'inline-flex';
+        let processed = false;
+
+        const processBionic = () => {
+          if (processed) return;
+          processed = true;
+
+          const targets = articleBody.querySelectorAll('p, li, blockquote');
+          const wordRegex = /([\p{L}\p{M}]+)/gu;
+
+          targets.forEach((el) => {
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+              acceptNode(node) {
+                if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                const parent = node.parentElement;
+                if (!parent) return NodeFilter.FILTER_REJECT;
+                if (parent.closest('.katex, code, pre, script, style, strong, b, .bionic-lead')) {
+                  return NodeFilter.FILTER_REJECT;
+                }
+                return NodeFilter.FILTER_ACCEPT;
+              },
+            });
+
+            const textNodes = [];
+            while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+            textNodes.forEach((textNode) => {
+              const text = textNode.nodeValue;
+              if (!wordRegex.test(text)) return;
+              wordRegex.lastIndex = 0;
+
+              const frag = document.createDocumentFragment();
+              let lastIndex = 0;
+              let match;
+
+              while ((match = wordRegex.exec(text)) !== null) {
+                if (match.index > lastIndex) {
+                  frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+                }
+
+                const word = match[0];
+                const chars = Array.from(word);
+                const splitAt = chars.length <= 1 ? 1 : Math.ceil(chars.length * 0.45);
+
+                const lead = document.createElement('b');
+                lead.className = 'bionic-lead';
+                lead.textContent = chars.slice(0, splitAt).join('');
+                frag.appendChild(lead);
+
+                const rest = chars.slice(splitAt).join('');
+                if (rest) {
+                  frag.appendChild(document.createTextNode(rest));
+                }
+
+                lastIndex = match.index + word.length;
+              }
+
+              if (lastIndex < text.length) {
+                frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+              }
+
+              textNode.parentNode.replaceChild(frag, textNode);
+            });
+          });
+        };
+
+        const syncBionicUI = (isOn) => {
+          document.documentElement.classList.toggle('bionic-on', isOn);
+          bionicBtn.setAttribute('aria-pressed', String(isOn));
+          localStorage.setItem('blog-bionic', isOn ? 'on' : 'off');
+          if (isOn) processBionic();
+        };
+
+        syncBionicUI(document.documentElement.classList.contains('bionic-on'));
+
+        bionicBtn.addEventListener('click', () => {
+          const nextState = !document.documentElement.classList.contains('bionic-on');
+          syncBionicUI(nextState);
+        });
+      })();
+    </script>
   </body>
 </html>
