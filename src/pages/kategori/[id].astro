@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES, SITE_TITLE, SHOW_DATE } from '../../config';
+
+export async function getStaticPaths() {
+  return CATEGORIES.map((kat) => ({
+    params: { id: kat.id },
+    props: { kat },
+  }));
+}
+
+const { kat } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const tumYazilar = await getCollection('yazilar');
+const yazilar = tumYazilar
+  .filter((yazi) => yazi.id.startsWith(`${kat.id}/`))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const formatTarih = (date: Date) =>
+  `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}`;
+---
+<BaseLayout title={`${kat.label} — ${SITE_TITLE}`}>
+  <header class="site-header">
+    <h1 class="site-title">
+      <a href={`${base}/`}>{SITE_TITLE}</a>
+    </h1>
+  </header>
+
+  <main class="article-wrap">
+    <a class="back-link" href={`${base}/`}>← tüm kategoriler</a>
+    <h2 class="category-page-title">{kat.label}</h2>
+
+    {yazilar.length > 0 ? (
+      <ul class="post-list">
+        {yazilar.map((yazi) => (
+          <li class="post-item">
+            <a class="post-link" href={`${base}/yazi/${yazi.id}`}>
+              <span>{yazi.data.title}</span>
+              {SHOW_DATE && (
+                <time class="post-date">{formatTarih(yazi.data.date)}</time>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-note">Bu kategoride henüz yazı yok.</p>
+    )}
+  </main>
+</BaseLayout>
