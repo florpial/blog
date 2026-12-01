@@ -13,11 +13,11 @@ export interface Category {
 export const CATEGORIES: Category[] = [
   {
     id: 'genel',
-    label: 'Genel Denemeler',
-    shortDesc: 'Diğer başlıklara sığmayan sosyokültürel notlar ve denemeler.',
+    label: 'Muhtelif',
+    shortDesc: 'Henüz kendi kategorisini bulamamış bağımsız yazılar.',
   },
   {
-    id: 'film-analizleri',
+    id: 'anlati',
     label: 'Film Analizleri',
     shortDesc: 'Kadraj, ritim, kurgu ve sahne okumaları.',
   },
