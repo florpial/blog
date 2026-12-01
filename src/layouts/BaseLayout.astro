@@ -33,6 +33,7 @@ const { title = SITE_TITLE } = Astro.props;
       :root,
       [data-theme="light"] {
         --bg: #ffffff;
+        --lightbox-bg: rgba(255, 255, 255, 0.96);
         --text: #161616;
         --text-strong: #000000;
         --text-bionic-rest: #333333;
@@ -44,6 +45,7 @@ const { title = SITE_TITLE } = Astro.props;
 
       [data-theme="sepia"] {
         --bg: #f4ecd8;
+        --lightbox-bg: rgba(244, 236, 216, 0.96);
         --text: #382d22;
         --text-strong: #1b130b;
         --text-bionic-rest: #524436;
@@ -54,6 +56,7 @@ const { title = SITE_TITLE } = Astro.props;
 
       [data-theme="dark"] {
         --bg: #0a0a0a;
+        --lightbox-bg: rgba(10, 10, 10, 0.96);
         --text: #d6d6d6;
         --text-strong: #ffffff;
         --text-bionic-rest: #b5b5b5;
@@ -286,15 +289,78 @@ const { title = SITE_TITLE } = Astro.props;
         height: auto;
         display: block;
         margin: 1.5rem auto;
+        cursor: zoom-in;
       }
 
       /* Yalnızca sonunda #ters bulunan görselleri siyah temada tersine çevir */
-      [data-theme="dark"] .article-body img[src$="#ters"] {
+      [data-theme="dark"] .article-body img[src$="#ters"],
+      [data-theme="dark"] .lightbox-figure img[src$="#ters"] {
         filter: invert(1) hue-rotate(180deg);
       }
 
       .article-body p {
         margin: 0 0 1.2rem 0;
+      }
+
+      /* Görsel büyütme (Lightbox) */
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1.25rem;
+        background: var(--lightbox-bg);
+        cursor: zoom-out;
+      }
+
+      .lightbox[hidden] {
+        display: none;
+      }
+
+      .lightbox-close {
+        position: fixed;
+        top: 1rem;
+        right: 1.25rem;
+        appearance: none;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--text);
+        font-size: 1.25rem;
+        line-height: 1;
+        padding: 0.35rem 0.65rem;
+        cursor: pointer;
+      }
+
+      .lightbox-close:hover {
+        background: var(--hover);
+      }
+
+      .lightbox-figure {
+        margin: 0;
+        max-width: 94vw;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .lightbox-figure img {
+        max-width: 94vw;
+        max-height: 82vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+      }
+
+      .lightbox-figure figcaption {
+        font-size: 0.85rem;
+        color: var(--muted);
+        text-align: center;
+        max-width: 70ch;
       }
 
       /* Odaklı Okuma (OVP + Geniş Saccade + Çift Odak) stilleri */
@@ -342,6 +408,14 @@ const { title = SITE_TITLE } = Astro.props;
       <slot />
     </div>
 
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Büyütülmüş görsel" hidden>
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Kapat">×</button>
+      <figure class="lightbox-figure">
+        <img id="lightbox-img" src="" alt="" />
+        <figcaption id="lightbox-caption"></figcaption>
+      </figure>
+    </div>
+
     <script is:inline>
       (function () {
         // 1. Tema kontrolleri
@@ -363,7 +437,43 @@ const { title = SITE_TITLE } = Astro.props;
           });
         });
 
-        // 2. Odaklı Okuma (OVP Kaydırmalı + Geniş Saccade + Çift Odak)
+        // 2. Görsel büyütme (Lightbox)
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const lightboxClose = document.getElementById('lightbox-close');
+
+        const closeLightbox = () => {
+          if (!lightbox) return;
+          lightbox.hidden = true;
+          document.body.style.overflow = '';
+        };
+
+        document.querySelectorAll('.article-body img').forEach((img) => {
+          img.addEventListener('click', () => {
+            if (!lightbox || !lightboxImg || !lightboxCaption) return;
+            lightboxImg.setAttribute('src', img.getAttribute('src') || '');
+            const altText = img.getAttribute('alt') || '';
+            lightboxImg.setAttribute('alt', altText);
+            lightboxCaption.textContent = altText;
+            lightboxCaption.style.display = altText ? 'block' : 'none';
+            lightbox.hidden = false;
+            document.body.style.overflow = 'hidden';
+          });
+        });
+
+        if (lightbox) {
+          lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox || e.target === lightboxClose) {
+              closeLightbox();
+            }
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+          });
+        }
+
+        // 3. Odaklı Okuma (OVP Kaydırmalı + Geniş Saccade + Çift Odak)
         const articleBody = document.querySelector('.article-body');
         const bionicGroup = document.getElementById('bionic-group');
         const bionicBtn = document.getElementById('bionic-toggle');
