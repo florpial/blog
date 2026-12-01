@@ -27,9 +27,12 @@ const gruplanmis = CATEGORIES.map((kat) => {
   <main class="archive-grid">
     {gruplanmis.map((kat) => (
       <section class="category-col" id={kat.id}>
-        <h2>
-          <a href={`${base}/kategori/${kat.id}`}>{kat.label}</a>
-        </h2>
+        <a class="category-head" href={`${base}/kategori/${kat.id}`}>
+          <h2>{kat.label}</h2>
+          <div class="category-count">{kat.yazilar.length} yazı</div>
+          {kat.shortDesc && <p class="category-short-desc">{kat.shortDesc}</p>}
+        </a>
+
         {kat.yazilar.length > 0 ? (
           <ul class="post-list">
             {kat.yazilar.map((yazi) => (
