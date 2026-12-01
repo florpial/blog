@@ -29,7 +29,7 @@ export const CATEGORIES: Category[] = [
   {
     id: 'kurtulus',
     label: 'Kurtuluş Metinleri',
-    shortDesc: 'Özgürleşme, anlam arayışı ve düşünce üzerine metinler.',
+    shortDesc: 'Anlam arayışı ve düşünce üzerine imgesel irdelemeler.',
     longDesc:
       'Buraya daha sonra kısa alt başlığın devamı olarak Bertrand Russell alıntısını ve detay paragrafını ekleyebilirsin.',
   },
