@@ -324,11 +324,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           justify-content: center;
         }
 
-        .top-bar.has-brand {
-          flex-direction: column-reverse;
+        ..top-bar.has-brand {
+          flex-direction: column;
           align-items: stretch;
           gap: 0.85rem;
-          padding-bottom: 0.75rem;
+          padding-bottom: 0.85rem;
           margin-bottom: 1.75rem;
           border-bottom: 1px solid var(--border);
         }
@@ -337,7 +337,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           display: inline-flex;
           align-items: center;
           align-self: flex-start;
-          gap: 0.32rem;
+          gap: 0.35rem;
           font-family: var(--font-ui);
           font-size: 0.76rem;
           line-height: 1.3;
@@ -353,8 +353,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         .top-brand-arrow {
           display: inline-flex;
           align-items: center;
-          line-height: 1;
-          transform: translateY(-0.04em);
+          flex-shrink: 0;
+        }
+
+        .top-brand-arrow svg {
+          display: block;
         }
 
         .reading-controls {
@@ -668,8 +671,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <div class="container">
       <div class:list={['top-bar', { 'has-brand': compactHeader }]}>
         {compactHeader && (
-          <a class="top-brand" href={`${base}/`}>
-            <span class="top-brand-arrow" aria-hidden="true">←</span>
+         <a class="top-brand" href={`${base}/`}>
+            <span class="top-brand-arrow" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 8H3M7 4L3 8l4 4" />
+              </svg>
+            </span>
             <span>{SITE_TITLE}</span>
           </a>
         )}
