@@ -13,25 +13,46 @@ export async function getStaticPaths() {
 
 const { yazi } = Astro.props;
 const { Content } = await render(yazi);
-
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const katId = yazi.id.split('/')[0];
-const katBilgi = CATEGORIES.find((c) => c.id === katId);
-const tarih = yazi.data.date.toLocaleDateString('tr-TR', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+const kat = CATEGORIES.find((c) => c.id === katId);
+
+const formatTarih = (date: Date) =>
+  date.toLocaleDateString('tr-TR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
 ---
 <BaseLayout title={`${yazi.data.title} — ${SITE_TITLE}`}>
-  <article class="article-wrap">
-    <a class="back-link" href={`${base}/`}>← arşive dön</a>
-    <div class="article-meta">
-      {katBilgi?.label ?? katId} · {tarih}
+  <header class="site-header">
+    <h1 class="site-title">
+      <a href={`${base}/`}>{SITE_TITLE}</a>
+    </h1>
+  </header>
+
+  <main class="article-wrap">
+    <a class="back-link" href={`${base}/`}>← ana sayfa</a>
+
+    {kat && (
+      <div class="article-category-wrap">
+        <a class="article-category" href={`${base}/kategori/${kat.id}`}>
+          {kat.label}
+        </a>
+      </div>
+    )}
+
+    <div class="article-title-wrap">
+      <h1 class="article-title">{yazi.data.title}</h1>
     </div>
-    <h1 class="article-title">{yazi.data.title}</h1>
-    <div class="article-body">
+
+    <article class="article-body">
       <Content />
-    </div>
-  </article>
+    </article>
+
+    <footer class="article-footer">
+      <time datetime={yazi.data.date.toISOString()}>{formatTarih(yazi.data.date)}</time>
+    </footer>
+  </main>
 </BaseLayout>
