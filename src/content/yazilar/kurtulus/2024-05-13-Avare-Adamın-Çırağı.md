@@ -1,7 +1,7 @@
 ---
 title: "Avare Adamın Çırağı"
 date: "2024-05-13"
-author: "florpial"
+author: "Ayşenur Yazoğlu"
 ---
 
 Bile bile hata nasıl yapılır? Bu sorunun peşi sıra avare adam tarafından çırak olarak alındım. Aynada ustamı görene kadar öğrenmeye can atacağım
