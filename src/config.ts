@@ -1,4 +1,5 @@
 export const SITE_TITLE = "Ayşenur'un Müsvedde Kağıtları";
+export const DEFAULT_AUTHOR = 'Ayşenur Yazoğlu';
 
 // Ana sayfada başlıkların yanında tarih görünmesini istemezsen false yap
 export const SHOW_DATE = true;
