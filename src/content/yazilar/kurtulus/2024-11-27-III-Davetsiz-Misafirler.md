@@ -13,6 +13,7 @@ Kim olsa gafil avlanır; kocaman tokalı rugan ayakkabılar, kabarık eteklerin 
 ipek taklidi polyester kumaşlar, omuzlara atılmış kürkler, üstünkörü payetli işlemeler göz alıyor,
 kostümün samimiyetsiz işçiliği törpü istiyor, barok fırfırlı yakalar zihnime zımparalar
 çağırıyor. İğneleyici kostümler, doğal olarak fırfırları silüete iğnelemek istiyorum.
+
 Zannetmem ki bir kimse karşımda dikilen bu aşırılık abidelerine bakmaktan kendini
 alıkoyabilsin, kostümler gözümüzü alamayalım diye var. Kendini var etmek için gözlemcinin
 varlığına ihtiyaç duyan hüzün kostümler sayesinde zihnimi esir alabiliyor; hayallerimi kırıyor,
@@ -25,6 +26,7 @@ Lirizm hüznü böyle böyle melankoli olduruyor. Melankoli tarafından boğulma
 seçilmiş olsa bile gerçeğin samimiyetini dayanak alabilen kehanetler kendilerini gerçekleştirebilir
 diye kehanette bulunuyorum: boya çatlayacak, deri yıpranmış ve kuru kalacak, ve beden çıplak. Ümit ederim ki
 kahrolsun lirizm!
+
 Derin bir nefes alıyor, ciğerlerimi umduğum idealle dolduruyorum ki ümidim bedenime can,
 bana cesaret olsun. Nefes verirken gözümü kapatıyor, karşımdaki bariz şeyin
 zihnime selam çakan gerçek formu yok-kapının dürbün merceğinden yansıyan flu ışıkmış gibi sorular
@@ -36,6 +38,7 @@ koltuklara yerleşmeleriyle birlikte rüküş kostümleriyle salonuma boyadıkla
 evimde oluşturduğu kontrasta dair tek kelime etmem, onları güzelce ağırlarım.
 Çünkü biliyorum, kapıya gelen geri çevrilmez. Boşa çaba ki kapı yok; kapı yok ki ne ben
 geleni geri çevirebilirim ne de gelen misafir olduğunu bilebilir.
+
 Zaman geçer, rehavet sis gibi çöker; gözün odağı dağılır. Ve yer-bilmezlerin dahi kafası
 dumanlanır, gözleri bir anlığına geldikleri girişe kayar. Bu sefer ben onları gafil
 avlıyorum. Yönü belli dizilmiş ayakkabıları görebilmeleri için açmaları gereken bir kapı
