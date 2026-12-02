@@ -26,16 +26,8 @@ const formatTarih = (date: Date) =>
     day: 'numeric',
   });
 ---
-<BaseLayout title={`${yazi.data.title} — ${SITE_TITLE}`}>
-  <header class="site-header">
-    <h1 class="site-title">
-      <a href={`${base}/`}>{SITE_TITLE}</a>
-    </h1>
-  </header>
-
+<BaseLayout title={`${yazi.data.title} — ${SITE_TITLE}`} compactHeader={true}>
   <main class="article-wrap">
-    <a class="back-link" href={`${base}/`}>← ana sayfa</a>
-
     {kat && (
       <div class="article-category-wrap">
         <a class="article-category" href={`${base}/kategori/${kat.id}`}>
