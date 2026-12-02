@@ -20,18 +20,18 @@ export const CATEGORIES: Category[] = [
   {
     id: 'anlati',
     label: 'Film Analizleri',
-    shortDesc: 'Kadraj, ritim, kurgu ve sahne okumaları.',
+    shortDesc: 'Anlatı, kadraj, kurgu ve sahne okumaları.',
   },
   {
     id: 'matematik',
     label: 'Matematik Yazıları',
-    shortDesc: 'Kavramlar, geometrik yapılar ve ispat notları.',
+    shortDesc: 'matmatmat',
   },
   {
     id: 'kurtulus',
     label: 'Kurtuluş Metinleri',
-    shortDesc: 'Anlam arayışı ve düşünce üzerine imgesel irdelemeler.',
+    shortDesc: 'İmgesel irdelemeler aracılığıyla düşüncelerle yüzleşmek.',
     longDesc:
-      'Buraya daha sonra kısa alt başlığın devamı olarak Bertrand Russell alıntısını ve detay paragrafını ekleyebilirsin.',
+      'Bertrand Russell alıntısını ve korku önlem vb açıklama',
   },
 ];
