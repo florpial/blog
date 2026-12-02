@@ -3,9 +3,11 @@ import { SITE_TITLE } from '../config';
 
 interface Props {
   title?: string;
+  compactHeader?: boolean;
 }
 
-const { title = SITE_TITLE } = Astro.props;
+const { title = SITE_TITLE, compactHeader = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <!DOCTYPE html>
 <html lang="tr" data-theme="light">
@@ -29,6 +31,10 @@ const { title = SITE_TITLE } = Astro.props;
         const savedTheme = localStorage.getItem('blog-theme');
         if (savedTheme === 'light' || savedTheme === 'sepia' || savedTheme === 'dark') {
           document.documentElement.setAttribute('data-theme', savedTheme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'light');
         }
         if (localStorage.getItem('blog-bionic') === 'on') {
           document.documentElement.classList.add('bionic-on');
@@ -110,14 +116,47 @@ const { title = SITE_TITLE } = Astro.props;
         padding: 1.5rem 1.25rem 4rem;
       }
 
-      /* Üst kontrol çubuğu (Odak + Tema) */
+      /* Üst çubuk (Kontroller + Yazı sayfalarında kompakt başlık) */
+      .top-bar {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .top-bar.has-brand {
+        justify-content: space-between;
+        padding-bottom: 1rem;
+        margin-bottom: 2.25rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .top-brand {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 400;
+        line-height: 1.2;
+        letter-spacing: 0.01em;
+        color: var(--text);
+        transition: opacity 0.15s ease;
+      }
+
+      .top-brand:hover {
+        opacity: 0.72;
+      }
+
+      .top-brand-arrow {
+        display: none;
+      }
+
       .reading-controls {
         display: flex;
         justify-content: flex-end;
         align-items: center;
         flex-wrap: wrap;
         gap: 0.45rem;
-        margin-bottom: 1.25rem;
+        flex-shrink: 0;
       }
 
       .ctrl-group {
@@ -205,10 +244,10 @@ const { title = SITE_TITLE } = Astro.props;
         }
       }
 
-      /* Ortalanmış üst başlık (Biricik imza fontu) */
+      /* Ortalanmış üst başlık (Ana sayfa ve kategori sayfaları) */
       .site-header {
         text-align: center;
-        border-bottom: 2px solid var(--border);
+        border-bottom: 1px solid var(--border);
         padding-bottom: 1.15rem;
         margin-bottom: 2.25rem;
       }
@@ -279,8 +318,39 @@ const { title = SITE_TITLE } = Astro.props;
         }
       }
 
-      /* Mobil: Hub-and-Spoke (kutusuz, kitap ayracı ile) */
+      /* Mobil: Hub-and-Spoke (kutusuz, kitap ayracı) + Yazı üst çubuğu */
       @media (max-width: 640px) {
+        .top-bar {
+          justify-content: center;
+        }
+
+        .top-bar.has-brand {
+          flex-direction: column-reverse;
+          align-items: center;
+          gap: 0.9rem;
+          padding-bottom: 0;
+          margin-bottom: 1.75rem;
+          border-bottom: 0;
+        }
+
+        .top-brand {
+          font-family: var(--font-ui);
+          font-size: 0.76rem;
+          line-height: 1.4;
+          letter-spacing: 0;
+          color: var(--muted);
+          text-align: center;
+        }
+
+        .top-brand:hover {
+          opacity: 1;
+          color: var(--text);
+        }
+
+        .top-brand-arrow {
+          display: inline;
+        }
+
         .reading-controls {
           justify-content: center;
         }
@@ -327,12 +397,13 @@ const { title = SITE_TITLE } = Astro.props;
         .category-col:not(:last-child)::after {
           content: "";
           display: block;
-          width: 88px;
+          width: 44px;
           height: 1px;
           background: var(--border);
           margin: 0.25rem auto;
         }
       }
+
       .post-list {
         list-style: none;
         margin: 0;
@@ -468,14 +539,17 @@ const { title = SITE_TITLE } = Astro.props;
         letter-spacing: -0.015em;
       }
 
-      .article-footer {
-        margin-top: 3rem;
-        padding-top: 1rem;
-        border-top: 1px solid var(--border);
-        text-align: right;
-        font-family: var(--font-ui);
-        font-size: 0.76rem;
-        color: var(--muted);
+      .article-body {
+        font-size: 1.08rem;
+        line-height: 1.72;
+      }
+
+      .article-body img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: 1.5rem auto;
+        cursor: zoom-in;
       }
 
       /* Yalnızca sonunda #ters bulunan görselleri siyah temada tersine çevir */
@@ -486,6 +560,16 @@ const { title = SITE_TITLE } = Astro.props;
 
       .article-body p {
         margin: 0 0 1.25rem 0;
+      }
+
+      .article-footer {
+        margin-top: 3rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        text-align: right;
+        font-family: var(--font-ui);
+        font-size: 0.76rem;
+        color: var(--muted);
       }
 
       /* Görsel büyütme (Lightbox) */
@@ -576,20 +660,28 @@ const { title = SITE_TITLE } = Astro.props;
   </head>
   <body>
     <div class="container">
-      <div class="reading-controls" role="toolbar" aria-label="Okuma ayarları">
-        <div class="ctrl-group" id="bionic-group" style="display: none;">
-          <button
-            type="button"
-            class="ctrl-btn"
-            id="bionic-toggle"
-            aria-pressed="false"
-            data-tooltip="Odaklı okuma filtresi"
-          ><strong>Od</strong>ak</button>
-        </div>
-        <div class="ctrl-group" role="group" aria-label="Tema seçimi">
-          <button type="button" class="ctrl-btn" data-set-theme="light" aria-pressed="false">Beyaz</button>
-          <button type="button" class="ctrl-btn" data-set-theme="sepia" aria-pressed="false">Sepya</button>
-          <button type="button" class="ctrl-btn" data-set-theme="dark" aria-pressed="false">Siyah</button>
+      <div class:list={['top-bar', { 'has-brand': compactHeader }]}>
+        {compactHeader && (
+          <a class="top-brand" href={`${base}/`}>
+            <span class="top-brand-arrow" aria-hidden="true">← </span>
+            <span>{SITE_TITLE}</span>
+          </a>
+        )}
+        <div class="reading-controls" role="toolbar" aria-label="Okuma ayarları">
+          <div class="ctrl-group" id="bionic-group" style="display: none;">
+            <button
+              type="button"
+              class="ctrl-btn"
+              id="bionic-toggle"
+              aria-pressed="false"
+              data-tooltip="Odaklı okuma filtresi"
+            ><strong>Od</strong>ak</button>
+          </div>
+          <div class="ctrl-group" role="group" aria-label="Tema seçimi">
+            <button type="button" class="ctrl-btn" data-set-theme="light" aria-pressed="false">Beyaz</button>
+            <button type="button" class="ctrl-btn" data-set-theme="sepia" aria-pressed="false">Sepya</button>
+            <button type="button" class="ctrl-btn" data-set-theme="dark" aria-pressed="false">Siyah</button>
+          </div>
         </div>
       </div>
 
@@ -606,24 +698,40 @@ const { title = SITE_TITLE } = Astro.props;
 
     <script is:inline>
       (function () {
-        // 1. Tema kontrolleri
+        // 1. Tema kontrolleri (ilk açılışta sistem temasına uyar)
         const themeBtns = document.querySelectorAll('[data-set-theme]');
-        const applyTheme = (theme) => {
+        const syncThemeUI = (theme) => {
           document.documentElement.setAttribute('data-theme', theme);
-          localStorage.setItem('blog-theme', theme);
           themeBtns.forEach((btn) => {
             btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-theme') === theme));
           });
         };
 
+        const applyTheme = (theme) => {
+          localStorage.setItem('blog-theme', theme);
+          syncThemeUI(theme);
+        };
+
         const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-        applyTheme(currentTheme);
+        syncThemeUI(currentTheme);
 
         themeBtns.forEach((btn) => {
           btn.addEventListener('click', () => {
             applyTheme(btn.getAttribute('data-set-theme'));
           });
         });
+
+        if (window.matchMedia) {
+          const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+          const handleSystemChange = (e) => {
+            if (!localStorage.getItem('blog-theme')) {
+              syncThemeUI(e.matches ? 'dark' : 'light');
+            }
+          };
+          if (darkMedia.addEventListener) {
+            darkMedia.addEventListener('change', handleSystemChange);
+          }
+        }
 
         // 2. Görsel büyütme (Lightbox)
         const lightbox = document.getElementById('lightbox');
