@@ -421,15 +421,46 @@ const { title = SITE_TITLE } = Astro.props;
         font-style: italic;
       }
 
-      .article-meta {
-        font-family: var(--font-ui);
-        font-size: 0.76rem;
+      .article-category-wrap {
+        text-align: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .article-category {
+        display: inline-block;
+        font-family: var(--font-main);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
         color: var(--muted);
-        margin-bottom: 0.45rem;
+        transition: color 0.15s ease;
+      }
+
+      .article-category:hover {
+        color: var(--text);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .article-category-wrap::after {
+        content: "";
+        display: block;
+        width: 44px;
+        height: 1px;
+        background: var(--border);
+        margin: 0.7rem auto 0;
+      }
+
+      .article-title-wrap {
+        text-align: center;
+        margin: 0 0 2.25rem 0;
       }
 
       .article-title {
-        margin: 0 0 2rem 0;
+        display: inline-block;
+        text-align: left;
+        margin: 0;
         font-family: var(--font-main);
         font-size: 1.95rem;
         font-weight: 600;
@@ -437,17 +468,14 @@ const { title = SITE_TITLE } = Astro.props;
         letter-spacing: -0.015em;
       }
 
-      .article-body {
-        font-size: 1.08rem;
-        line-height: 1.72;
-      }
-
-      .article-body img {
-        max-width: 100%;
-        height: auto;
-        display: block;
-        margin: 1.5rem auto;
-        cursor: zoom-in;
+      .article-footer {
+        margin-top: 3rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        text-align: right;
+        font-family: var(--font-ui);
+        font-size: 0.76rem;
+        color: var(--muted);
       }
 
       /* Yalnızca sonunda #ters bulunan görselleri siyah temada tersine çevir */
