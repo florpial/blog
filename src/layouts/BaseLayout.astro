@@ -492,15 +492,36 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         color: var(--muted);
       }
 
-      .category-long-desc {
-        margin: 0.85rem auto 0;
+      .category-quote {
+        display: inline-block;
         max-width: 56ch;
-        font-size: 0.98rem;
-        line-height: 1.65;
-        color: var(--text);
-        font-style: italic;
+        margin: 1.15rem auto 0;
+        padding-left: 1rem;
+        border-left: 2px solid var(--border);
+        text-align: left;
       }
 
+      .category-long-desc {
+        margin: 0;
+        font-size: 0.96rem;
+        line-height: 1.7;
+        color: var(--text);
+        font-style: italic;
+        white-space: pre-line;
+      }
+
+      .category-quote-source {
+        margin-top: 0.55rem;
+        font-family: var(--font-ui);
+        font-size: 0.74rem;
+        font-style: normal;
+        color: var(--muted);
+        text-align: right;
+      }
+
+      .category-quote-source cite {
+        font-style: italic;
+      }
       .article-category-wrap {
         text-align: center;
         margin-bottom: 1.5rem;
