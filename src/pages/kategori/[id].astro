@@ -27,7 +27,18 @@ const formatTarih = (date: Date) =>
       <h2 class="category-page-title">{kat.label}</h2>
       <div class="category-count">{yazilar.length} yazı</div>
       {kat.shortDesc && <p class="category-page-desc">{kat.shortDesc}</p>}
-      {kat.longDesc && <p class="category-long-desc">{kat.longDesc}</p>}
+      {kat.longDesc && (
+        <figure class="category-quote">
+          <blockquote class="category-long-desc">{kat.longDesc}</blockquote>
+          {(kat.longDescAuthor || kat.longDescBook) && (
+            <figcaption class="category-quote-source">
+              — {kat.longDescAuthor}
+              {kat.longDescAuthor && kat.longDescBook && ', '}
+              {kat.longDescBook && <cite>{kat.longDescBook}</cite>}
+            </figcaption>
+          )}
+        </figure>
+      )}
     </div>
 
     {yazilar.length > 0 ? (
