@@ -493,25 +493,26 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       }
 
       .category-quote {
-        display: inline-block;
-        max-width: 56ch;
-        margin: 1.15rem auto 0;
-        padding-left: 1rem;
-        border-left: 2px solid var(--border);
+        display: block;
+        width: 100%;
+        margin: 1.25rem 0 0;
+        padding: 1.25rem 1.5rem;
+        background: var(--hover);
+        border-radius: 3px;
         text-align: left;
       }
 
       .category-long-desc {
         margin: 0;
         font-size: 0.96rem;
-        line-height: 1.7;
+        line-height: 1.72;
         color: var(--text);
         font-style: italic;
         white-space: pre-line;
       }
 
       .category-quote-source {
-        margin-top: 0.55rem;
+        margin-top: 0.7rem;
         font-family: var(--font-ui);
         font-size: 0.74rem;
         font-style: normal;
